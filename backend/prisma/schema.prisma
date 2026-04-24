@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -27,8 +27,8 @@ model Lead {
   nombre        String
   telefono     String
   email         String?
-  presupuesto  Float?
-  zonaInteres  String?  @map("zona_interes")
+  presupuesto  Decimal?  @db.Decimal(15, 2)
+  zonaInteres  String?   @map("zona_interes")
   tipoPropiedad String   @default("OTRO") @map("tipo_propiedad")
   etapa         String   @default("NEW")
   createdAt     DateTime @default(now()) @map("created_at")
@@ -43,7 +43,7 @@ model Lead {
 model Note {
   id         String   @id @default(uuid())
   leadId    String  @map("lead_id")
-  contenido String
+  contenido String   @db.Text
   createdAt DateTime @default(now()) @map("created_at")
 
   lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
