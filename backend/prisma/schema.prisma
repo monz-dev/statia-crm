@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  nombre       String
+  rol          String   @default("USER")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  leads Lead[]
+
+  @@map("users")
+}
+
+model Lead {
+  id            String   @id @default(uuid())
+  userId         String  @map("user_id")
+  nombre        String
+  telefono     String
+  email         String?
+  presupuesto  Float?
+  zonaInteres  String?  @map("zona_interes")
+  tipoPropiedad String   @default("OTRO") @map("tipo_propiedad")
+  etapa         String   @default("NEW")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user  User   @relation(fields: [userId], references: [id])
+  notas Note[]
+
+  @@map("leads")
+}
+
+model Note {
+  id         String   @id @default(uuid())
+  leadId    String  @map("lead_id")
+  contenido String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@map("notas")
+}
